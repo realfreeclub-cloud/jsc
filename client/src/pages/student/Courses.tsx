@@ -86,7 +86,7 @@ const StudentCourses = () => {
   const handleEnroll = async (course: Course) => {
     try {
       // Hit backend to create enrollment
-      await api.post('/enrollments/enroll', { courseId: course._id });
+      const res = await api.post('/enrollments/enroll', { courseId: course._id });
       
       if (course.accessType === 'Free') {
         alert(`Instantly enrolled in "${course.title}"! Start learning immediately.`);
@@ -94,11 +94,19 @@ const StudentCourses = () => {
         setActiveTab('classroom');
       } else {
         // Redirection to WhatsApp
-        openWhatsApp(course.title);
+        if (res.data?.whatsappUrl) {
+          window.open(res.data.whatsappUrl, '_blank');
+        } else {
+          openWhatsApp(course.title);
+        }
         alert(`Enrollment request for "${course.title}" submitted. Please confirm payment details on WhatsApp.`);
         fetchData();
       }
     } catch (err: any) {
+      if (err.response?.status === 401) {
+        // Session expired, interceptor will redirect to login
+        return;
+      }
       alert(err.response?.data?.message || 'Failed to submit enrollment request.');
     }
   };

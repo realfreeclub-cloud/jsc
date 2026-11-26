@@ -9,11 +9,21 @@ export const protect = async (req: Request, res: Response, next: NextFunction): 
       token = req.headers.authorization.split(' ')[1];
     }
 
-    if (!token) {
+    if (!token || token === 'undefined' || token === 'null') {
       return res.status(401).json({ status: 'fail', message: 'You are not logged in! Please log in to get access.' });
     }
 
-    const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'supersecretkey123');
+    const secret = process.env.JWT_SECRET || 'supersecretjsc';
+    let decoded: any;
+    try {
+      decoded = jwt.verify(token, secret);
+    } catch (verifyErr) {
+      if (secret !== 'supersecretkey123') {
+        decoded = jwt.verify(token, 'supersecretkey123');
+      } else {
+        throw verifyErr;
+      }
+    }
 
     const currentUser = await User.findById(decoded.id);
     if (!currentUser) {
@@ -43,11 +53,23 @@ export const optionalProtect = async (req: Request, res: Response, next: NextFun
       token = req.headers.authorization.split(' ')[1];
     }
 
-    if (token) {
-      const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'supersecretkey123');
-      const currentUser = await User.findById(decoded.id);
-      if (currentUser) {
-        (req as any).user = currentUser;
+    if (token && token !== 'undefined' && token !== 'null') {
+      const secret = process.env.JWT_SECRET || 'supersecretjsc';
+      let decoded: any;
+      try {
+        decoded = jwt.verify(token, secret);
+      } catch {
+        if (secret !== 'supersecretkey123') {
+          try {
+            decoded = jwt.verify(token, 'supersecretkey123');
+          } catch {}
+        }
+      }
+      if (decoded) {
+        const currentUser = await User.findById(decoded.id);
+        if (currentUser) {
+          (req as any).user = currentUser;
+        }
       }
     }
   } catch (err) {

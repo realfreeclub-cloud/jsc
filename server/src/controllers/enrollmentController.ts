@@ -30,7 +30,11 @@ export const enroll = async (req: Request, res: Response): Promise<any> => {
         });
       } else if (existingEnrollment.status === 'pending') {
         // Return WhatsApp redirect info again
-        const msg = `Hi Judicial Study Centre, I want to enroll in the ${course.title} program. My registered email is ${(req as any).user.email}.`;
+        const user = (req as any).user;
+        const studentName = user?.name || 'Student';
+        const studentEmail = user?.email || '';
+        const studentPhone = user?.phone || '';
+        const msg = `Hello Sir, I want to enroll in the "${course.title}" course:\n\n• Student Name: ${studentName}\n• Course: ${course.title}\n• Registered Email: ${studentEmail}${studentPhone ? `\n• Phone: ${studentPhone}` : ''}\n\nSir, I want to enroll in this course. Please share the payment and admission details. Thank you!`;
         const whatsappUrl = `https://wa.me/919450614241?text=${encodeURIComponent(msg)}`;
         return res.status(200).json({
           status: 'success',
@@ -75,7 +79,11 @@ export const enroll = async (req: Request, res: Response): Promise<any> => {
         status: 'pending'
       });
 
-      const msg = `Hi Judicial Study Centre, I want to enroll in the ${course.title} program. My registered email is ${(req as any).user.email}.`;
+      const user = (req as any).user;
+      const studentName = user?.name || 'Student';
+      const studentEmail = user?.email || '';
+      const studentPhone = user?.phone || '';
+      const msg = `Hello Sir, I want to enroll in the "${course.title}" course:\n\n• Student Name: ${studentName}\n• Course: ${course.title}\n• Registered Email: ${studentEmail}${studentPhone ? `\n• Phone: ${studentPhone}` : ''}\n\nSir, I want to enroll in this course. Please share the payment and admission details. Thank you!`;
       const whatsappUrl = `https://wa.me/919450614241?text=${encodeURIComponent(msg)}`;
 
       return res.status(201).json({

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, BookOpen, Download, Bell, Key, LogOut, Loader2, X, Globe, FileText } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +8,14 @@ const StudentLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+
+  useEffect(() => {
+    const rawToken = localStorage.getItem('jsc_token') || localStorage.getItem('token');
+    const isValidToken = rawToken && rawToken !== 'undefined' && rawToken !== 'null';
+    if (!isValidToken) {
+      navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`);
+    }
+  }, [location.pathname, navigate]);
   
   // Reset Password Modal States
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);

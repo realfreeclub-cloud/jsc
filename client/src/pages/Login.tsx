@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, LogIn, Loader2 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Mail, Lock, LogIn, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
 
 const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get('redirect') || '/student/dashboard';
+  const isExpired = searchParams.get('expired') === 'true';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,7 +24,7 @@ const Login = () => {
       const response = await api.post('/auth/login', { email, password });
       const { token, data } = response.data;
       login(token, data);
-      navigate('/student/dashboard');
+      navigate(redirectUrl);
     } catch (err) {
       const error = err as { response?: { data?: { message?: string } } };
       setError(error.response?.data?.message || 'Login failed. Please verify your credentials.');
@@ -38,6 +42,13 @@ const Login = () => {
           <p className="text-slate-300">Login to your student portal</p>
         </div>
         <div className="p-8">
+          {isExpired && !error && (
+            <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm font-semibold text-amber-800 flex items-center gap-2">
+              <AlertCircle size={18} className="text-amber-600 shrink-0" />
+              Your session has expired. Please log in again to continue.
+            </div>
+          )}
+
           {error && (
             <div className="mb-6 p-4 bg-red-50 border border-red-150 rounded-xl text-sm font-semibold text-red-600 animate-shake">
               {error}

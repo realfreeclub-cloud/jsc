@@ -5,7 +5,7 @@ import Student from '../models/Student';
 import bcrypt from 'bcryptjs';
 
 const signToken = (id: string) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'supersecretkey123', {
+  return jwt.sign({ id }, process.env.JWT_SECRET || 'supersecretjsc', {
     expiresIn: '90d'
   });
 };

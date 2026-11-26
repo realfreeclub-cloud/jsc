@@ -7,6 +7,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         PORT: 5000,
+        JWT_SECRET: process.env.JWT_SECRET || 'supersecretjsc',
       },
       watch: false,
       max_memory_restart: '1G'
